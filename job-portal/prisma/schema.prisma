@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  previewFeatures = ["fullTextIndex", "fullTextSearch"]
   output   = "../lib/generated/prisma"
 }
 
@@ -24,6 +25,81 @@ model Job {
   hourlyRate String?
   years0fExperience String?
   workMode String?
+  categoryId String? @db.ObjectId 
+  category Category? @relation(fields: [categoryId], references: [id])
+  companyId String? @db.ObjectId
+  company Company?  @relation(fields: [companyId], references: [id])
+  attachment Json? 
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now())
+  @@index([categoryId])
+  @@index([companyId])
+  @@fulltext([title])
 }
+
+
+model Company{
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  userId String
+  name String
+  description String?
+  logo String?
+  coverImage String?
+  mail String?
+  website String?
+  linkedIn String?
+  address_line_1 String?
+  address_line_2 String?
+  city String?
+  state String?
+  zipcode String?
+  jobs Job []
+  followers String[]
+  overview String?
+  whyJoinUs String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+}
+
+
+
+model Category{
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  name String @unique
+  job Job[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+}
+
+model UserProfile {
+  userId String @id @map("_id")
+  fullName String? 
+  email String?
+  contact String?
+  appliedJobs AppliedJobs[]
+  resumes Resumes[]
+  activeResumeId String?
+}
+
+
+type AppliedJobs{
+  jobId String
+  appliedAt DateTime @default(now())
+}
+
+
+model Resumes{
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+  name String
+  url String
+  userProfileId String
+  userProfile UserProfile @relation(fields : [userProfileId], references: [userId], onDelete : Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+  @@index([userProfileId], name : "idx_userProfileId")
+}
+
+
+

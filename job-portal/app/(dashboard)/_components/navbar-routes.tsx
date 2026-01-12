@@ -1,50 +1,109 @@
-"use client"
+// "use client"
 
-import { Button } from "@/components/ui/button"
-import { UserButton } from "@clerk/nextjs"
-import { LogOut } from "lucide-react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
+// import { Button } from "@/components/ui/button"
+// import { UserButton } from "@clerk/nextjs"
+// import { LogOut } from "lucide-react"
+// import Link from "next/link"
+// import { usePathname } from "next/navigation"
 
 
-const NavbarRoutes = ()=> {
-    const pathname = usePathname()
+// const NavbarRoutes = ()=> {
+//     const pathname = usePathname()
 
-    const isAdminPage = pathname?.startsWith("/admin")
-    const isPlayerPage = pathname.startsWith("/jobs")
+//     const isAdminPage = pathname?.startsWith("/admin")
+//     const isPlayerPage = pathname.startsWith("/jobs")
+//   return (
+//     <>
+//        <div className="flex gap-x-2 ml-auto">
+  
+//         {isAdminPage || isPlayerPage ? (
+//             <Link href={"/"}>
+//                 <Button variant={"outline"}
+//                 size={"sm"}
+//                 className="border-purple-700/20"
+//                 >
+//                     <LogOut/>
+//                     Exit
+
+//                 </Button>
+//             </Link>
+//         ):(
+//           <>
+//             <Link href={"/admin/jobs"}>
+//                 <Button variant={"outline"}
+//                 size={"sm"}
+//                 className="border-purple-700/20"
+//                 >
+//                   Admin Mode
+
+//                 </Button>
+//             </Link>
+//           </>
+//         )}
+//         <UserButton afterSignOutUrl="/"/>
+
+//        </div>
+//     </>
+//   )
+// }
+
+// export default NavbarRoutes
+
+
+
+
+
+
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
+import SearchContainer from "@/components/search-container";
+
+const UserButton = dynamic(
+  () => import("@clerk/nextjs").then((mod) => mod.UserButton),
+  { ssr: false }
+);
+
+const NavbarRoutes = () => {
+  const pathname = usePathname();
+
+  const isAdminPage = pathname?.startsWith("/admin");
+  const isPlayerPage = pathname?.startsWith("/jobs");
+  const isSearchPage = pathname?.startsWith("/search");
+
   return (
     <>
-       <div className="flex gap-x-2 ml-auto">
-  
-        {isAdminPage || isPlayerPage ? (
-            <Link href={"/"}>
-                <Button variant={"outline"}
-                size={"sm"}
-                className="border-purple-700/20"
-                >
-                    <LogOut/>
-                    Exit
+     {
+       isSearchPage && (
+        <div className="hidden md:flex w-full px-2 pr-8 items-center gap-x-6 ">
+          <SearchContainer/>
+        </div>
+       )
+     }
+    <div className="flex gap-x-2 ml-auto">
+      {isAdminPage || isPlayerPage ? (
+        <Link href="/">
+          <Button variant="outline" size="sm" className="border-purple-700/20">
+            <LogOut className="w-4 h-4 mr-1" />
+            Exit
+          </Button>
+        </Link>
+      ) : (
+        <Link href="/admin/jobs">
+          <Button variant="outline" size="sm" className="border-purple-700/20">
+            Admin Mode
+          </Button>
+        </Link>
+      )}
 
-                </Button>
-            </Link>
-        ):(
-          <>
-            <Link href={"/admin/jobs"}>
-                <Button variant={"outline"}
-                size={"sm"}
-                className="border-purple-700/20"
-                >
-                  Admin Mode
-
-                </Button>
-            </Link>
-          </>
-        )}
-        <UserButton afterSignOutUrl="/"/>
-
-       </div>
+      <UserButton afterSignOutUrl="/" />
+    </div>
     </>
-  )
-}
+  );
+};
 
-export default NavbarRoutes
+export default NavbarRoutes;
